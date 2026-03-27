@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>🐢 海龟汤 - 在线推理游戏</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ========== 首页 ========== -->
+    <div id="page-home" class="page active">
+      <div class="home-container">
+        <div class="logo-area">
+          <div class="logo-icon">🐢</div>
+          <h1 class="logo-title">海龟汤</h1>
+          <p class="logo-subtitle">多人在线推理游戏</p>
+        </div>
+        <div class="home-actions">
+          <button class="btn btn-primary btn-lg" onclick="UI.showPage('page-create-room')">
+            <span class="btn-icon">🎮</span> 创建房间
+          </button>
+          <button class="btn btn-secondary btn-lg" onclick="UI.showPage('page-join-room')">
+            <span class="btn-icon">🚪</span> 加入房间
+          </button>
+          <button class="btn btn-outline btn-lg" onclick="UI.showPage('page-library')">
+            <span class="btn-icon">📚</span> 题库管理
+          </button>
+        </div>
+        <div class="home-footer">
+          <p>支持最多20人同时在线 · 无需服务器</p>
+          <p class="version">v1.0.0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 创建房间页 ========== -->
+    <div id="page-create-room" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="UI.showPage('page-home')">← 返回</button>
+        <h2>创建房间</h2>
+        <div class="header-spacer"></div>
+      </div>
+      <div class="page-body">
+        <div class="form-group">
+          <label>你的昵称</label>
+          <input type="text" id="host-nickname" class="input" placeholder="输入你的昵称" maxlength="12">
+        </div>
+        <div class="form-group">
+          <label>选择题目来源</label>
+          <div class="radio-group">
+            <label class="radio-item active" data-value="custom">
+              <input type="radio" name="puzzle-source" value="custom" checked> ✏️ 自定义题目
+            </label>
+            <label class="radio-item" data-value="library">
+              <input type="radio" name="puzzle-source" value="library"> 📚 从题库选择
+            </label>
+          </div>
+        </div>
+
+        <!-- 自定义题目区域 -->
+        <div id="custom-puzzle-area">
+          <div class="form-group">
+            <label>汤面（谜题描述）</label>
+            <textarea id="puzzle-surface" class="input textarea" placeholder="输入谜题描述，让玩家猜测背后的故事..." rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label>汤底（正确答案）</label>
+            <textarea id="puzzle-answer" class="input textarea" placeholder="输入完整的答案故事..." rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label>题目类型</label>
+            <select id="puzzle-type" class="input select">
+              <option value="white">🤍 白汤（日常推理）</option>
+              <option value="red">❤️ 红汤（恐怖悬疑）</option>
+              <option value="black">🖤 黑汤（黑暗主题）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 题库选择区域 -->
+        <div id="library-puzzle-area" class="hidden">
+          <div class="library-filter">
+            <button class="filter-btn active" data-type="all">全部</button>
+            <button class="filter-btn" data-type="white">🤍 白汤</button>
+            <button class="filter-btn" data-type="red">❤️ 红汤</button>
+            <button class="filter-btn" data-type="black">🖤 黑汤</button>
+          </div>
+          <div id="library-puzzle-list" class="puzzle-select-list">
+            <p class="empty-tip">加载题库中...</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>提问次数上限</label>
+          <div class="input-with-hint">
+            <input type="number" id="question-limit" class="input" placeholder="留空表示无限制" min="1" max="999">
+            <span class="hint">留空 = 无限制</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" onclick="App.createRoom()">
+          🎯 创建房间
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== 加入房间页 ========== -->
+    <div id="page-join-room" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="UI.showPage('page-home')">← 返回</button>
+        <h2>加入房间</h2>
+        <div class="header-spacer"></div>
+      </div>
+      <div class="page-body">
+        <div class="form-group">
+          <label>你的昵称</label>
+          <input type="text" id="player-nickname" class="input" placeholder="输入你的昵称" maxlength="12">
+        </div>
+        <div class="form-group">
+          <label>房间号</label>
+          <input type="text" id="room-id-input" class="input" placeholder="输入房间号" maxlength="20">
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="App.joinRoom()">
+          🚀 加入房间
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== 游戏房间页 ========== -->
+    <div id="page-game" class="page">
+      <div class="game-header">
+        <div class="game-info">
+          <span class="room-id-display">房间: <span id="display-room-id">--</span></span>
+          <button class="btn-copy" onclick="App.copyRoomId()" title="复制房间号">📋</button>
+        </div>
+        <div class="game-stats">
+          <span class="player-count">👥 <span id="player-count">0</span>/20</span>
+          <span class="question-count" id="question-count-area"></span>
+        </div>
+        <button class="btn-menu" onclick="UI.toggleGameMenu()">⋮</button>
+      </div>
+
+      <!-- 游戏菜单 -->
+      <div id="game-menu" class="game-menu hidden">
+        <button onclick="App.showPlayers()">👥 查看玩家</button>
+        <button onclick="App.giveUp()">🏳️ 认输（查看汤底）</button>
+        <button onclick="App.leaveRoom()">🚪 离开房间</button>
+        <button id="btn-end-game" class="hidden" onclick="App.endGame()">🔚 结束游戏</button>
+      </div>
+
+      <!-- 汤面展示区 -->
+      <div class="puzzle-surface-area">
+        <div class="surface-label">🍜 汤面</div>
+        <div id="puzzle-title-display" class="surface-title hidden"></div>
+        <div id="puzzle-surface-display" class="surface-content">
+          等待主持人开始游戏...
+        </div>
+        <div id="puzzle-type-badge" class="type-badge"></div>
+      </div>
+
+      <!-- 问答记录区 -->
+      <div id="qa-list" class="qa-list">
+        <div class="qa-empty">
+          <p>🤔 开始提问吧！</p>
+          <p class="tip">向系统提出是非题，推理出汤底的完整故事</p>
+        </div>
+      </div>
+
+      <!-- 汤底展示区（认输后显示） -->
+      <div id="answer-reveal" class="answer-reveal hidden">
+        <div class="answer-label">🎯 汤底揭晓</div>
+        <div id="puzzle-answer-display" class="answer-content"></div>
+      </div>
+
+      <!-- 提问输入区 -->
+      <div class="question-input-area">
+        <div class="input-wrapper">
+          <input type="text" id="question-input" class="input" placeholder="输入你的问题（是非题）..." maxlength="200">
+          <button class="btn btn-primary btn-send" onclick="App.sendQuestion()">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 玩家列表弹窗 ========== -->
+    <div id="modal-players" class="modal hidden">
+      <div class="modal-overlay" onclick="UI.closeModal('modal-players')"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>在线玩家</h3>
+          <button class="modal-close" onclick="UI.closeModal('modal-players')">✕</button>
+        </div>
+        <div id="player-list" class="player-list"></div>
+      </div>
+    </div>
+
+    <!-- ========== 题库管理页 ========== -->
+    <div id="page-library" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="UI.showPage('page-home')">← 返回</button>
+        <h2>题库管理</h2>
+        <div class="header-spacer"></div>
+      </div>
+      <div class="page-body">
+        <div class="library-toolbar">
+          <div class="library-filter">
+            <button class="filter-btn active" data-type="all" onclick="PuzzleLibrary.filter('all')">全部</button>
+            <button class="filter-btn" data-type="white" onclick="PuzzleLibrary.filter('white')">🤍 白汤</button>
+            <button class="filter-btn" data-type="red" onclick="PuzzleLibrary.filter('red')">❤️ 红汤</button>
+            <button class="filter-btn" data-type="black" onclick="PuzzleLibrary.filter('black')">🖤 黑汤</button>
+          </div>
+          <div class="library-actions">
+            <button class="btn btn-sm btn-primary" onclick="UI.showPage('page-add-puzzle')">+ 添加题目</button>
+            <button class="btn btn-sm btn-outline" onclick="PuzzleLibrary.fetchOnline()">🌐 获取热门</button>
+          </div>
+        </div>
+        <div id="library-list" class="library-list">
+          <p class="empty-tip">暂无题目，点击上方按钮添加</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 添加/编辑题目页 ========== -->
+    <div id="page-add-puzzle" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="UI.showPage('page-library')">← 返回</button>
+        <h2 id="add-puzzle-title">添加题目</h2>
+        <div class="header-spacer"></div>
+      </div>
+      <div class="page-body">
+        <input type="hidden" id="edit-puzzle-id">
+        <div class="form-group">
+          <label>题目标题</label>
+          <input type="text" id="add-puzzle-name" class="input" placeholder="给题目起个名字" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>题目类型</label>
+          <select id="add-puzzle-type" class="input select">
+            <option value="white">🤍 白汤（日常推理）</option>
+            <option value="red">❤️ 红汤（恐怖悬疑）</option>
+            <option value="black">🖤 黑汤（黑暗主题）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>汤面（谜题描述）</label>
+          <textarea id="add-puzzle-surface" class="input textarea" placeholder="输入谜题描述..." rows="5"></textarea>
+        </div>
+        <div class="form-group">
+          <label>汤底（正确答案）</label>
+          <textarea id="add-puzzle-answer" class="input textarea" placeholder="输入完整的答案故事..." rows="5"></textarea>
+        </div>
+        <div class="form-group">
+          <label>关键词（用于AI判断，逗号分隔）</label>
+          <input type="text" id="add-puzzle-keywords" class="input" placeholder="如：钥匙,锁,门,邻居">
+        </div>
+        <div class="form-group">
+          <label>来源</label>
+          <input type="text" id="add-puzzle-source" class="input" placeholder="如：网络、自创、书籍等（可选）" maxlength="30">
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="PuzzleLibrary.savePuzzle()">
+          💾 保存题目
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== Toast提示 ========== -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ========== Loading ========== -->
+    <div id="loading" class="loading hidden">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">连接中...</p>
+    </div>
+
+  </div>
+
+  <!-- 引入PeerJS CDN（用于WebRTC P2P通信） -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- 应用模块 -->
+  <script src="js/db.js"></script>
+  <script src="js/ai-judge.js"></script>
+  <script src="js/puzzle-library.js"></script>
+  <script src="js/p2p.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
